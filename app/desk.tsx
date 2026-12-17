@@ -28,6 +28,7 @@ export default function Desk({leads}:{leads:Lead[]}) {
  const [clientId,setClientId]=useState(''),[setup,setSetup]=useState(false),[gisReady,setGisReady]=useState(false);
  const [connected,setConnected]=useState(false);
  const [batch,setBatch]=useState(false),[progress,setProgress]=useState({sent:0,total:0});
+ const [confirmAll,setConfirmAll]=useState(false);
  const stopBatch=useRef(false);
  const token=useRef(''),expires=useRef(0),sending=useRef(false);
  const collections=batchOptions(leads);
@@ -48,7 +49,8 @@ export default function Desk({leads}:{leads:Lead[]}) {
  async function sendAll() {
   if(sending.current||busy||!loaded||!eligible.length)return;
   if(!token.current||Date.now()>=expires.current){setConnected(false);setNotice('Reconnect Gmail before sending all.');return;}
-  if(!window.confirm(`Send all ${eligible.length} ready emails from ${sender}?\n\nThis includes ready businesses in ${f.batch==='all'?'all batches':batchLabel(f.batch)}, regardless of the other filters. Each receives its own prepared message with your portfolio link. Sent, blocked and review-needed entries are excluded.\n\nOnly proceed after reviewing the messages and confirming these contacts are appropriate for outreach. Keep this tab open. Sending is paced 10 seconds apart and stops on any error.`))return;
+  if(!confirmAll){setConfirmAll(true);setNotice(`Ready to send ${eligible.length} emails from ${sender} (${f.batch==='all'?'all batches':batchLabel(f.batch)}). Sent, blocked and review-needed entries are excluded. Sending is paced 10 seconds apart and stops on any error. Keep this tab open, then click Confirm send all.`);return;}
+  setConfirmAll(false);
   sending.current=true;stopBatch.current=false;setBusy(true);setBatch(true);setProgress({sent:0,total:eligible.length});setNotice('Checking saved history…');
   let accepted=0;
   try {
@@ -129,7 +131,7 @@ export default function Desk({leads}:{leads:Lead[]}) {
  {view==='overview'?
   <Overview leads={filtered} states={states} history={history} activeStatus={f.status} onFilterStatus={value=>setF(prev=>({...prev,status:value}))} onOpenLead={openLead}/>
   :<>
-  <section className="setup" aria-label="Bulk email sending"><h2>Send all ready emails</h2><p>Each business receives its own prepared message. Sent, bounced, blocked and unverified contacts are excluded. Includes ready contacts in {f.batch==='all'?'all batches':batchLabel(f.batch)}, not just the other filters. Send scope: {countrySummary(batchScoped)}. {batchScoped.length-eligible.length} are excluded from sending. A directory listing does not prove that a business has no website. Public emails are not delivery-verified.</p><Button onClick={sendAll} disabled={busy||!loaded||!connected||!eligible.length}><Send/>Send all ({eligible.length})</Button>{batch?<><output className="batch-progress">{progress.sent} / {progress.total} accepted by Gmail. Keep this tab open.</output><Button variant="outline" onClick={()=>{stopBatch.current=true;setNotice('Stopping after the current request. Already accepted emails cannot be recalled.');}}>Stop sending</Button></>:null}</section>
+  <section className="setup" aria-label="Bulk email sending"><h2>Send all ready emails</h2><p>Each business receives its own prepared message. Sent, bounced, blocked and unverified contacts are excluded. Includes ready contacts in {f.batch==='all'?'all batches':batchLabel(f.batch)}, not just the other filters. Send scope: {countrySummary(batchScoped)}. {batchScoped.length-eligible.length} are excluded from sending. A directory listing does not prove that a business has no website. Public emails are not delivery-verified.</p><Button onClick={sendAll} disabled={busy||!loaded||!connected||!eligible.length}><Send/>{confirmAll?`Confirm send all (${eligible.length})`:`Send all (${eligible.length})`}</Button>{confirmAll?<Button variant="outline" onClick={()=>setConfirmAll(false)}>Cancel</Button>:null}{batch?<><output className="batch-progress">{progress.sent} / {progress.total} accepted by Gmail. Keep this tab open.</output><Button variant="outline" onClick={()=>{stopBatch.current=true;setNotice('Stopping after the current request. Already accepted emails cannot be recalled.');}}>Stop sending</Button></>:null}</section>
   {!loaded?<div className="notice">Saved history is not loaded. <button onClick={refresh}>Reload history</button></div>:null}
   <div className="workspace"><section className="lead-list" aria-label="Businesses">{filtered.length?filtered.map(l=><button className={'lead '+(selected===l.id?'selected':'')} key={l.id} onClick={()=>setSelected(l.id)} aria-pressed={selected===l.id}><span className="badge">{statusLabel(leadStatus(l,states))}</span><h2>{l.business}</h2><p>{l.email}</p><small>{countryLabel(l)}</small></button>):<p>No businesses match this view.</p>}</section>
   <article className="message"><div className="message-top"><div className="eyebrow">EMAIL PREVIEW</div><span className="badge">{statusLabel(current)}</span></div><h2>{lead.business}</h2><div className="address">To: {lead.email}<br/>From: Aston Rodrigues · {sender}</div>
