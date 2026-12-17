@@ -6,6 +6,8 @@ export function inCollection(lead: Lead, collection: string) {
 }
 
 export function batchLabel(value: string): string {
+ if (value === 'muse-2026-12-17b') return '17 Dec — Muse batch 2';
+ if (value === 'muse-2026-12-17') return '17 Dec — Muse batch (sent)';
  if (value === newestBatch) return '18 Nov — High potential';
  if (value === 'goa-high-potential-2026-11-18') return '18 Nov — Goa stays';
  if (value === 'india-usa-2026-11-18') return '18 Nov — Previous';

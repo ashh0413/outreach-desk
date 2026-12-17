@@ -25,7 +25,7 @@ Set these for Production. Preview deployments need their own allowed Google orig
 
 ## What's included
 
-361 researched businesses across six batches: 204 ready, two previously sent, one known bounce, 154 held for verification. Messages for held entries intentionally remain unavailable until their contact/finding is confirmed. Gmail sending uses the official API. The portfolio is a link, not an attachment.
+451 researched businesses across eight batches: 224 ready (including 20 added 17 Dec 2026 in `lib/muse-leads-2026-12-17b.json`), 72 sent (including 70 sent via Gmail on 17 Dec 2026 and recorded in `lib/muse-leads.json` so they are never resent), one known bounce, 154 held for verification. New Muse-prepared outreach emails are added here as `ready` and pushed to Git; Aston reviews and sends them all at once from this dashboard. Messages for held entries intentionally remain unavailable until their contact/finding is confirmed. Gmail sending uses the official API. The portfolio is a link, not an attachment.
 
 The dashboard opens on an **Overview** tab: totals (clickable status cards), campaign and market breakdowns, the unconfirmed/bounced/held action lists, and recent saved activity. The shared filter bar (batch, country, status, research date, search) drives both the overview and the **Leads** tab.
 

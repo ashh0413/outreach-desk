@@ -4,10 +4,12 @@ import next from './next-leads.json';
 import wide from './wide-leads.json';
 import worldwide from './worldwide-leads.json';
 import goa from './goa-leads.json';
+import muse from './muse-leads.json';
+import museB from './muse-leads-2026-12-17b.json';
 import { prepareLead } from './prepare-lead';
 import type { Lead } from './lead-types';
 
 // Server callers only. The postal address is passed only to authenticated previews.
 export function getLeads():Lead[] {
- return [...historical,...fresh,...next,...wide,...worldwide,...goa].map(lead=>prepareLead(lead,process.env.OUTREACH_POSTAL_ADDRESS));
+ return [...historical,...fresh,...next,...wide,...worldwide,...goa,...muse,...museB].map(lead=>prepareLead(lead,process.env.OUTREACH_POSTAL_ADDRESS));
 }
