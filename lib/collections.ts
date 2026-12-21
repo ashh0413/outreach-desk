@@ -6,6 +6,7 @@ export function inCollection(lead: Lead, collection: string) {
 }
 
 export function batchLabel(value: string): string {
+ if (value === 'internships-2026-12-21') return '21 Dec — Remote internships';
  if (value === 'muse-2026-12-17c') return '17 Dec — Muse batch 3';
  if (value === 'muse-2026-12-17b') return '17 Dec — Muse batch 2';
  if (value === 'muse-2026-12-17') return '17 Dec — Muse batch (sent)';
